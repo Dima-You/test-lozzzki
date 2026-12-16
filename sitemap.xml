@@ -2,7 +2,7 @@
 <!-- После публикации замените USERNAME и REPO на свои значения. -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://USERNAME.github.io/REPO/</loc>
+    <loc>https://dima-you.github.io/test-lozzzki/</loc>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
