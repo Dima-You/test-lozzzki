@@ -1,0 +1,21 @@
+name = "spoons-orders"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# Привязка KV-хранилища заказов.
+# Создайте namespace командой:
+#   npx wrangler kv namespace create ORDERS
+# и вставьте его id вместо значения ниже.
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "ЗАМЕНИТЕ_НА_ID_ВАШЕГО_KV"
+
+[vars]
+# Адрес content.json на вашем GitHub Pages:
+CONTENT_URL = "https://USERNAME.github.io/REPO/content.json"
+# Необязательно: ограничить CORS своим сайтом.
+# ALLOWED_ORIGIN = "https://USERNAME.github.io"
+
+# Секрет ADMIN_KEY задайте командой:
+#   npx wrangler secret put ADMIN_KEY
+# или в панели Cloudflare: Worker → Settings → Variables and Secrets.

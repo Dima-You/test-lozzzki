@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Админка — Русские деревянные ложки</title>
+<link rel="icon" href="../favicon.ico">
+<style>
+  :root {
+    --bg: #f5efe4;
+    --surface: #fffaf2;
+    --ink: #2e2118;
+    --muted: #6f5d4d;
+    --accent: #9a5524;
+    --accent-dark: #7c3f16;
+    --line: #e2d5c3;
+    --ok: #3f6b32;
+    --err: #a5371f;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, textarea { font: inherit; }
+  button { cursor: pointer; }
+  a { color: var(--accent-dark); }
+  .wrap { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(245, 239, 228, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    min-height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: inherit;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 14px;
+  }
+  .logo small { color: var(--muted); font-weight: 500; font-size: 0.85rem; }
+  .top-actions { display: inline-flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+  .repo-label { color: var(--muted); font-size: 0.86rem; word-break: break-all; }
+
+  main { padding: 26px 0 60px; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h1, .card h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    margin: 0 0 8px;
+  }
+  .card h1 { font-size: 1.8rem; }
+  .card h2 { font-size: 1.3rem; }
+  .muted { margin: 0 0 16px; color: var(--muted); font-size: 0.92rem; line-height: 1.6; }
+  .connect-card { max-width: 720px; margin: 12px auto 0; }
+
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .field label { font-size: 0.88rem; font-weight: 600; }
+  .field input, .field textarea {
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 11px 13px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .field textarea { resize: vertical; min-height: 130px; line-height: 1.6; }
+  .field input:focus, .field textarea:focus {
+    outline: 2px solid rgba(154, 85, 36, 0.3);
+    border-color: var(--accent);
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .check { display: inline-flex; align-items: center; gap: 9px; font-size: 0.9rem; color: var(--muted); margin: 2px 0 16px; cursor: pointer; }
+  .check input { width: 16px; height: 16px; accent-color: var(--accent); }
+
+  .btn, .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 20px;
+    font-weight: 700;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .btn { background: var(--accent); color: #fff; }
+  .btn:hover { background: var(--accent-dark); }
+  .btn-ghost { background: #efe3d2; color: var(--ink); }
+  .btn-ghost:hover { background: #e6d6c0; }
+  .btn:disabled, .btn-ghost:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn:focus-visible, .btn-ghost:focus-visible, .tab:focus-visible {
+    outline: 3px solid rgba(154, 85, 36, 0.4);
+    outline-offset: 2px;
+  }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 4px; }
+  .status { margin: 0; font-size: 0.88rem; color: var(--muted); line-height: 1.5; }
+  .status.ok { color: var(--ok); }
+  .status.error { color: var(--err); }
+  .form-error {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fbe9e4;
+    color: #8e2c17;
+    font-size: 0.9rem;
+  }
+
+  .help { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .help summary { cursor: pointer; font-weight: 700; color: var(--accent-dark); }
+  .help summary::-webkit-details-marker { display: none; }
+  .help ol { margin: 12px 0 0; padding-left: 20px; color: var(--muted); font-size: 0.9rem; line-height: 1.65; }
+  .help li { margin-bottom: 6px; }
+  .help code { background: #f0e5d4; padding: 1px 6px; border-radius: 6px; font-size: 0.85em; }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .tab {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 9px 20px;
+    font-weight: 700;
+  }
+  .tab.active { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .tabs .spacer { flex: 1; }
+
+  .photo-editor { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; align-items: start; }
+  .photo-preview {
+    border: 1px dashed var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: #efe5d5;
+    aspect-ratio: 623 / 661;
+  }
+  .photo-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .photo-actions .status { min-height: 1.4em; max-width: 60ch; }
+
+  .orders-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .orders-head .muted { margin: 0 0 14px; }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+  table { border-collapse: collapse; width: 100%; min-width: 940px; font-size: 0.9rem; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; word-break: break-word; }
+  th { background: #f7efe2; font-size: 0.8rem; letter-spacing: 0.03em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td:nth-child(4), td:nth-child(5), td:nth-child(6) { max-width: 220px; }
+  .empty { margin: 6px 0 0; color: var(--muted); font-size: 0.94rem; }
+
+  @media (max-width: 720px) {
+    .card { padding: 18px; border-radius: 16px; }
+    .photo-editor { grid-template-columns: 1fr; }
+    .photo-preview { max-width: 300px; }
+    .grid2 { grid-template-columns: 1fr; gap: 0; }
+    .repo-label { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="logo" href="../">
+      <span class="logo-mark" aria-hidden="true">РЛ</span>
+      <span>Админка <small>магазина</small></span>
+    </a>
+    <div class="top-actions" id="topActions" hidden>
+      <span class="repo-label" id="repoLabel"></span>
+      <button class="btn-ghost" id="logoutBtn" type="button">Выйти</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card connect-card" id="connectView">
+    <h1>Вход в админку</h1>
+    <p class="muted">Админка подключается к вашему репозиторию на GitHub. Изменения цены, описания и фото сохраняются в репозиторий, а GitHub Pages обновляет сайт через 1–2 минуты. Заказы показывает вкладка «Заказы».</p>
+    <form id="connectForm" novalidate>
+      <div class="grid2">
+        <div class="field">
+          <label for="repoInput">Репозиторий</label>
+          <input id="repoInput" type="text" placeholder="владелец/название" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="branchInput">Ветка</label>
+          <input id="branchInput" type="text" placeholder="по умолчанию — ветка репозитория" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+      <div class="field">
+        <label for="tokenInput">Токен GitHub</label>
+        <input id="tokenInput" type="password" placeholder="github_pat_..." spellcheck="false" autocomplete="off">
+      </div>
+      <label class="check">
+        <input type="checkbox" id="rememberInput"> Запомнить на этом компьютере
+      </label>
+      <p class="form-error" id="connectError" hidden></p>
+      <button class="btn" id="connectBtn" type="submit">Подключиться</button>
+    </form>
+
+    <details class="help">
+      <summary>Как получить токен GitHub</summary>
+      <ol>
+        <li>Откройте <a href="https://github.com/settings/tokens?type=beta" target="_blank" rel="noopener">github.com/settings/tokens</a> → <b>Generate new token</b> (Fine-grained).</li>
+        <li>Название — например, «Магазин ложек». Срок действия — на ваш выбор.</li>
+        <li><b>Repository access</b> → <b>Only select repositories</b> → выберите репозиторий магазина.</li>
+        <li><b>Permissions → Repository permissions → Contents → Read and write</b>. Больше ничего не нужно.</li>
+        <li><b>Generate token</b> и скопируйте строку <code>github_pat_...</code> — она показывается один раз.</li>
+      </ol>
+      <p class="muted" style="margin-top:12px">Токен хранится только в вашем браузере и отправляется только на <code>api.github.com</code>. Не пересылайте его никому. Если токен попал в чужие руки — отзовите его на той же странице.</p>
+    </details>
+  </section>
+
+  <section id="dashboardView" hidden>
+    <div class="tabs" role="tablist" aria-label="Разделы админки">
+      <button class="tab active" id="tabProductBtn" type="button" role="tab" aria-selected="true">Товар</button>
+      <button class="tab" id="tabOrdersBtn" type="button" role="tab" aria-selected="false">Заказы</button>
+      <span class="spacer"></span>
+      <button class="btn-ghost" id="refreshBtn" type="button">Обновить</button>
+    </div>
+
+    <section id="productTab">
+      <div class="card">
+        <h2>Фото товара</h2>
+        <p class="muted">Загрузите новое фото (PNG, JPEG или WebP). Оно автоматически сожмётся до 1600 px по длинной стороне и сохранится в репозиторий как <code>images/product.jpg</code>.</p>
+        <div class="photo-editor">
+          <div class="photo-preview">
+            <img id="photoPreview" alt="Фото товара">
+          </div>
+          <div class="photo-actions">
+            <button class="btn" id="uploadPhotoBtn" type="button">Загрузить фото</button>
+            <input type="file" id="photoInput" accept="image/png,image/jpeg,image/webp" hidden>
+            <button class="btn-ghost" id="restorePhotoBtn" type="button">Вернуть оригинал</button>
+            <p class="status" id="photoStatus"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Название, цена и описание</h2>
+        <p class="muted">Текст сохраняется в <code>content.json</code>. Сайт подхватит изменения через 1–2 минуты после обновления GitHub Pages.</p>
+        <div class="field">
+          <label for="nameInput">Название товара</label>
+          <input id="nameInput" type="text" maxlength="200">
+        </div>
+        <div class="field">
+          <label for="priceInput">Цена, ₽</label>
+          <input id="priceInput" type="number" min="0" step="1">
+        </div>
+        <div class="field">
+          <label for="descInput">Описание</label>
+          <textarea id="descInput" maxlength="4000" rows="6"></textarea>
+        </div>
+        <div class="actions">
+          <button class="btn" id="saveProductBtn" type="button">Сохранить</button>
+          <button class="btn-ghost" id="restoreTextBtn" type="button">Вернуть текст по умолчанию</button>
+          <p class="status" id="productStatus"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="ordersTab" hidden>
+      <div class="card">
+        <h2>Приём заказов</h2>
+        <p class="muted">GitHub Pages — статический хостинг, он не умеет сам сохранять заказы. Заказы принимает бесплатный Cloudflare Worker (файлы лежат в папке <code>worker/</code>). Вставьте адрес развёрнутого Worker и ключ администратора. Пока адрес пуст, работает демо-режим: заказы сохраняются только в браузере.</p>
+        <div class="field">
+          <label for="endpointInput">Адрес приёмника заказов (Worker URL)</label>
+          <input id="endpointInput" type="url" placeholder="https://spoons-orders.ваш-аккаунт.workers.dev" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="ordersKeyInput">Ключ администратора заказов</label>
+          <input id="ordersKeyInput" type="password" placeholder="ключ, который вы задали в Worker" spellcheck="false" autocomplete="off">
+        </div>
+        <div class="actions">
+          <button class="btn" id="saveEndpointBtn" type="button">Сохранить адрес</button>
+          <button class="btn-ghost" id="loadOrdersBtn" type="button">Загрузить заказы</button>
+          <p class="status" id="ordersStatus"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="orders-head">
+          <h2>Заказы</h2>
+          <span class="muted" id="ordersCount"></span>
+        </div>
+        <p class="muted" id="ordersMode"></p>
+        <div class="table-wrap" id="ordersTableWrap" hidden>
+          <table id="ordersTable">
+            <thead>
+              <tr>
+                <th>№</th>
+                <th>Дата</th>
+                <th>ФИО</th>
+                <th>Телефон</th>
+                <th>Почта</th>
+                <th>Адрес</th>
+                <th>Товар</th>
+                <th>Сумма</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTbody"></tbody>
+          </table>
+        </div>
+        <p class="empty" id="ordersEmpty">Заказов пока нет.</p>
+      </div>
+    </section>
+  </section>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var SESSION_KEY = 'rdl_admin_session_v1';
+  var ORDERS_KEY_STORAGE = 'rdl_admin_orders_key_v1';
+  var LOCAL_ORDERS_KEY = 'rdl_orders_v1';
+  var CONTENT_PATH = 'content.json';
+  var DEFAULTS_PATH = 'data/content.defaults.json';
+  var PHOTO_PATH = 'images/product.jpg';
+  var ORIGINAL_PHOTO_PATH = 'data/originals/product.jpg';
+
+  var state = {
+    owner: '',
+    repo: '',
+    branch: '',
+    token: '',
+    isPrivate: false,
+    tree: {},
+    content: null,
+    busy: false,
+    connected: false
+  };
+
+  var nf = new Intl.NumberFormat('ru-RU');
+
+  function $(id) { return document.getElementById(id); }
+
+  function encodePath(path) {
+    return path.split('/').map(encodeURIComponent).join('/');
+  }
+
+  function setStatus(node, text, kind, link) {
+    if (!node) return;
+    node.textContent = text || '';
+    node.className = 'status' + (kind ? ' ' + kind : '');
+    if (text && link && link.href) {
+      node.appendChild(document.createTextNode(' '));
+      var anchor = document.createElement('a');
+      anchor.href = link.href;
+      anchor.target = '_blank';
+      anchor.rel = 'noopener';
+      anchor.textContent = link.text || 'Открыть коммит';
+      node.appendChild(anchor);
+    }
+  }
+
+  function apiErrorMessage(status, payload) {
+    var message = payload && payload.message ? String(payload.message) : '';
+    if (status === 401) return 'GitHub не принял токен. Проверьте, что скопировали его целиком и срок действия не истёк.';
+    if (status === 404) return 'Репозиторий, ветка или файл не найдены. Проверьте владельца/название, ветку и доступ токена.';
+    if (status === 403) {
+      if (/rate limit/i.test(message)) return 'Исчерпан лимит запросов GitHub. Подождите немного и повторите.';
+      return 'Токену не хватает прав. Нужно право Contents: Read and write для этого репозитория.';
+    }
+    if (status === 409 || status === 422) return 'Файл уже изменился (возможно, в другой вкладке). Нажмите «Обновить» и повторите.';
+    return message ? 'GitHub: ' + message : 'Ошибка GitHub (HTTP ' + status + ').';
+  }
+
+  function gh(path, options) {
+    options = options || {};
+    var headers = {
+      'Accept': 'application/vnd.github+json',
+      'Authorization': 'Bearer ' + state.token,
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+
+    return fetch('https://api.github.com' + path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body === undefined ? undefined : JSON.stringify(options.body)
+    }).then(function (response) {
+      return response.text().then(function (text) {
+        var payload = null;
+        try { payload = text ? JSON.parse(text) : null; } catch (error) { payload = null; }
+        if (!response.ok) {
+          var error = new Error(apiErrorMessage(response.status, payload));
+          error.status = response.status;
+          throw error;
+        }
+        return payload;
+      });
+    });
+  }
+
+  function repoApi(suffix) {
+    return '/repos/' + state.owner + '/' + state.repo + suffix;
+  }
+
+  function utf8ToBase64(text) {
+    var bytes = new TextEncoder().encode(text);
+    var binary = '';
+    var chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToUtf8(value) {
+    var binary = atob(String(value).replace(/\s+/g, ''));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function refreshTree() {
+    return gh(repoApi('/git/trees/' + encodeURIComponent(state.branch) + '?recursive=1')).then(function (data) {
+      state.tree = {};
+      (data && data.tree ? data.tree : []).forEach(function (item) {
+        if (item.type === 'blob') state.tree[item.path] = { sha: item.sha, size: item.size };
+      });
+    });
+  }
+
+  function getContent(path) {
+    return gh(repoApi('/contents/' + encodePath(path) + '?ref=' + encodeURIComponent(state.branch))).then(function (data) {
+      if (!data || Array.isArray(data)) throw new Error('Файл ' + path + ' не найден.');
+      if (!data.content || data.encoding !== 'base64') throw new Error('Не удалось прочитать ' + path + '.');
+      return { sha: data.sha, text: base64ToUtf8(data.content) };
+    });
+  }
+
+  function fetchContentJson(path) {
+    return getContent(path).then(function (file) {
+      var parsed;
+      try {
+        parsed = JSON.parse(file.text);
+      } catch (error) {
+        throw new Error('Файл ' + path + ' повреждён — проверьте его в репозитории.');
+      }
+      return { data: parsed, sha: file.sha };
+    });
+  }
+
+  function getCurrentSha(path) {
+    return gh(repoApi('/contents/' + encodePath(path) + '?ref=' + encodeURIComponent(state.branch)))
+      .then(function (data) { return data.sha; })
+      .catch(function (error) {
+        if (error.status === 404) return null;
+        throw error;
+      });
+  }
+
+  function putFile(path, base64, message, knownSha) {
+    var shaPromise = typeof knownSha !== 'undefined' ? Promise.resolve(knownSha) : getCurrentSha(path);
+    return shaPromise.then(function (sha) {
+      var body = { message: message, content: base64, branch: state.branch };
+      if (sha) body.sha = sha;
+      return gh(repoApi('/contents/' + encodePath(path)), { method: 'PUT', body: body });
+    }).then(function (result) {
+      if (result && result.content) {
+        state.tree[path] = { sha: result.content.sha, size: result.content.size };
+      }
+      return result;
+    });
+  }
+
+  function commitContentObject(content, message, sha) {
+    var text = JSON.stringify(content, null, 2) + '\n';
+    return putFile(CONTENT_PATH, utf8ToBase64(text), message, sha).then(function (result) {
+      state.content = content;
+      return result;
+    });
+  }
+
+  function saveContent(mutator, message) {
+    return fetchContentJson(CONTENT_PATH).then(function (current) {
+      var content = current.data;
+      if (!content || typeof content !== 'object' || Array.isArray(content)) {
+        throw new Error('content.json имеет неверный формат.');
+      }
+      if (!content.product || typeof content.product !== 'object') content.product = {};
+      if (!content.orders || typeof content.orders !== 'object') content.orders = {};
+      mutator(content);
+      return commitContentObject(content, message, current.sha);
+    });
+  }
+
+  function commitLink(result) {
+    var url = result && result.commit && result.commit.html_url;
+    return url ? { href: url, text: 'Открыть коммит' } : null;
+  }
+
+  function runAction(button, statusNode, action) {
+    if (state.busy) return;
+    state.busy = true;
+    var original = button.textContent;
+    button.disabled = true;
+    button.textContent = 'Подождите…';
+    setStatus(statusNode, 'Выполняется…');
+    Promise.resolve().then(action)
+      .catch(function (error) {
+        setStatus(statusNode, (error && error.message) || 'Произошла ошибка.', 'error');
+      })
+      .finally(function () {
+        state.busy = false;
+        button.disabled = false;
+        button.textContent = original;
+      });
+  }
+
+  function loadOrdersKey() {
+    try { return localStorage.getItem(ORDERS_KEY_STORAGE) || ''; } catch (error) { return ''; }
+  }
+
+  function saveOrdersKey() {
+    try {
+      var value = $('ordersKeyInput').value.trim();
+      if (value) localStorage.setItem(ORDERS_KEY_STORAGE, value);
+      else localStorage.removeItem(ORDERS_KEY_STORAGE);
+    } catch (error) { /* storage may be unavailable */ }
+  }
+
+  function saveSession(remember) {
+    var payload = {
+      owner: state.owner,
+      repo: state.repo,
+      branch: state.branch,
+      token: state.token,
+      remember: !!remember
+    };
+    try {
+      localStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      if (remember) localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+      else sessionStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    } catch (error) { /* storage may be unavailable */ }
+  }
+
+  function readSession() {
+    var stores = [];
+    try { stores.push(localStorage); } catch (error) { /* ignore */ }
+    try { stores.push(sessionStorage); } catch (error) { /* ignore */ }
+    for (var i = 0; i < stores.length; i++) {
+      try {
+        var raw = stores[i].getItem(SESSION_KEY);
+        if (!raw) continue;
+        var data = JSON.parse(raw);
+        if (data && data.owner && data.repo && data.token) return data;
+      } catch (error) { /* ignore */ }
+    }
+    return null;
+  }
+
+  function clearSessionStorage() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (error) { /* ignore */ }
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (error) { /* ignore */ }
+    try { localStorage.removeItem(ORDERS_KEY_STORAGE); } catch (error) { /* ignore */ }
+  }
+
+  function fillProductForm() {
+    var product = (state.content && state.content.product) || {};
+    $('nameInput').value = typeof product.name === 'string' ? product.name : '';
+    var price = product.price;
+    if (typeof price !== 'number' && typeof price === 'string') {
+      price = parseInt(price.replace(/[^\d]/g, ''), 10);
+    }
+    $('priceInput').value = typeof price === 'number' && Number.isFinite(price) ? price : '';
+    $('descInput').value = typeof product.description === 'string' ? product.description : '';
+  }
+
+  function loadPhotoBlobPreview() {
+    var img = $('photoPreview');
+    var info = state.tree[PHOTO_PATH];
+    if (!info) {
+      img.removeAttribute('src');
+      return;
+    }
+    gh(repoApi('/git/blobs/' + info.sha)).then(function (blob) {
+      if (!blob || blob.encoding !== 'base64' || !blob.content) throw new Error('no blob');
+      img.src = 'data:image/jpeg;base64,' + blob.content.replace(/\s+/g, '');
+    }).catch(function () { /* keep current preview */ });
+  }
+
+  function renderPhotoPreview() {
+    var img = $('photoPreview');
+    var info = state.tree[PHOTO_PATH];
+    if (!info || state.isPrivate) {
+      loadPhotoBlobPreview();
+      return;
+    }
+    var url = 'https://raw.githubusercontent.com/' +
+      encodeURIComponent(state.owner) + '/' + encodeURIComponent(state.repo) + '/' +
+      encodeURIComponent(state.branch) + '/' + encodePath(PHOTO_PATH) + '?v=' + encodeURIComponent(info.sha);
+    img.onerror = function () {
+      img.onerror = null;
+      loadPhotoBlobPreview();
+    };
+    img.src = url;
+  }
+
+  function loadAdminContent() {
+    return refreshTree().then(function () {
+      return fetchContentJson(CONTENT_PATH);
+    }).then(function (file) {
+      var content = file.data;
+      if (!content || typeof content !== 'object' || Array.isArray(content)) {
+        throw new Error('content.json имеет неверный формат.');
+      }
+      if (!content.product || typeof content.product !== 'object') content.product = {};
+      if (!content.orders || typeof content.orders !== 'object') content.orders = {};
+      state.content = content;
+      fillProductForm();
+      renderPhotoPreview();
+      $('endpointInput').value = typeof content.orders.endpoint === 'string' ? content.orders.endpoint : '';
+      $('ordersKeyInput').value = loadOrdersKey();
+      $('ordersTableWrap').hidden = true;
+      $('ordersTbody').textContent = '';
+      $('ordersEmpty').hidden = false;
+      $('ordersEmpty').textContent = 'Нажмите «Загрузить заказы».';
+      $('ordersMode').textContent = '';
+      $('ordersCount').textContent = '';
+    });
+  }
+
+  function showDashboard() {
+    state.connected = true;
+    $('connectView').hidden = true;
+    $('dashboardView').hidden = false;
+    $('topActions').hidden = false;
+    $('repoLabel').textContent = state.owner + '/' + state.repo + ' · ' + state.branch;
+    $('tokenInput').value = '';
+    activateTab('product');
+  }
+
+  function showConnectError(message) {
+    var node = $('connectError');
+    node.textContent = message || '';
+    node.hidden = !message;
+  }
+
+  function setConnectBusy(busy) {
+    var button = $('connectBtn');
+    button.disabled = busy;
+    button.textContent = busy ? 'Подключаемся…' : 'Подключиться';
+  }
+
+  function doConnect(owner, repo, branch, token, remember) {
+    state.owner = owner;
+    state.repo = repo;
+    state.branch = branch || '';
+    state.token = token;
+    state.isPrivate = false;
+    return gh(repoApi('')).then(function (info) {
+      if (!info) throw new Error('Не удалось получить данные репозитория.');
+      state.isPrivate = !!info.private;
+      if (!state.branch) state.branch = info.default_branch || 'main';
+      return loadAdminContent();
+    }).then(function () {
+      saveSession(remember);
+      showDashboard();
+    });
+  }
+
+  function resetConnectionState() {
+    state.owner = '';
+    state.repo = '';
+    state.branch = '';
+    state.token = '';
+    state.isPrivate = false;
+    state.tree = {};
+    state.content = null;
+    state.connected = false;
+  }
+
+  function activateTab(name) {
+    var isProduct = name === 'product';
+    $('productTab').hidden = !isProduct;
+    $('ordersTab').hidden = isProduct;
+    $('tabProductBtn').classList.toggle('active', isProduct);
+    $('tabOrdersBtn').classList.toggle('active', !isProduct);
+    $('tabProductBtn').setAttribute('aria-selected', String(isProduct));
+    $('tabOrdersBtn').setAttribute('aria-selected', String(!isProduct));
+    if (!isProduct) {
+      $('endpointInput').value = (state.content && state.content.orders && typeof state.content.orders.endpoint === 'string')
+        ? state.content.orders.endpoint : '';
+      $('ordersKeyInput').value = loadOrdersKey();
+      loadOrders();
+    }
+  }
+
+  function decodeImage(file) {
+    if (typeof createImageBitmap === 'function') {
+      return createImageBitmap(file).catch(function () { return loadImageElement(file); });
+    }
+    return loadImageElement(file);
+  }
+
+  function loadImageElement(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var image = new Image();
+      image.onload = function () {
+        URL.revokeObjectURL(url);
+        resolve(image);
+      };
+      image.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error('Не удалось открыть изображение.'));
+      };
+      image.src = url;
+    });
+  }
+
+  function prepareImage(file) {
+    return decodeImage(file).then(function (source) {
+      var width = source.width || source.naturalWidth;
+      var height = source.height || source.naturalHeight;
+      var scale = Math.min(1, 1600 / Math.max(width, height));
+
+      if (file.type === 'image/jpeg' && scale === 1 && file.size <= 1.2 * 1024 * 1024) {
+        if (source.close) source.close();
+        return { blob: file, width: width, height: height };
+      }
+
+      var canvas = document.createElement('canvas');
+      canvas.width = Math.round(width * scale);
+      canvas.height = Math.round(height * scale);
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+      if (source.close) source.close();
+
+      return new Promise(function (resolve, reject) {
+        canvas.toBlob(function (blob) {
+          if (!blob) reject(new Error('Не удалось обработать изображение.'));
+          else resolve({ blob: blob, width: canvas.width, height: canvas.height });
+        }, 'image/jpeg', 0.9);
+      });
+    });
+  }
+
+  function blobToBase64(blob) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var result = String(reader.result || '');
+        var comma = result.indexOf(',');
+        resolve(comma >= 0 ? result.slice(comma + 1) : '');
+      };
+      reader.onerror = function () { reject(new Error('Не удалось прочитать файл.')); };
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function handlePhotoFile(file) {
+    if (!file) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+      setStatus($('photoStatus'), 'Нужен файл PNG, JPEG или WebP.', 'error');
+      return;
+    }
+    if (file.size > 25 * 1024 * 1024) {
+      setStatus($('photoStatus'), 'Файл больше 25 МБ. Выберите фото поменьше.', 'error');
+      return;
+    }
+
+    runAction($('uploadPhotoBtn'), $('photoStatus'), function () {
+      return prepareImage(file).then(function (prepared) {
+        return blobToBase64(prepared.blob).then(function (base64) {
+          return putFile(PHOTO_PATH, base64, 'Обновить фото товара');
+        });
+      }).then(function (result) {
+        renderPhotoPreview();
+        setStatus($('photoStatus'), 'Фото сохранено. Через 1–2 минуты обновится на сайте (Ctrl+F5).', 'ok', commitLink(result));
+      });
+    });
+  }
+
+  function orderDate(value) {
+    var date = new Date(value);
+    if (isNaN(date.getTime())) return '—';
+    return date.toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function formatMoney(value) {
+    var number = Number(value);
+    return Number.isFinite(number) ? nf.format(number) + ' ₽' : '—';
+  }
+
+  function addCell(row, text) {
+    var cell = document.createElement('td');
+    cell.textContent = text == null || text === '' ? '—' : String(text);
+    row.appendChild(cell);
+  }
+
+  function readLocalOrders() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(LOCAL_ORDERS_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function renderOrders(orders, mode) {
+    var tbody = $('ordersTbody');
+    tbody.textContent = '';
+    var list = Array.isArray(orders) ? orders.slice() : [];
+    list.sort(function (a, b) {
+      return new Date((b && b.createdAt) || 0) - new Date((a && a.createdAt) || 0);
+    });
+
+    list.forEach(function (order) {
+      var customer = (order && order.customer) || {};
+      var items = Array.isArray(order && order.items) ? order.items : [];
+      var row = document.createElement('tr');
+      addCell(row, order && order.id);
+      addCell(row, orderDate(order && order.createdAt));
+      addCell(row, customer.name);
+      addCell(row, customer.phone);
+      addCell(row, customer.email);
+      addCell(row, customer.address);
+      addCell(row, items.map(function (item) {
+        return (item.name || item.id || 'Товар') + ' × ' + (item.qty != null ? item.qty : 1);
+      }).join('; '));
+      addCell(row, formatMoney(order && order.total));
+      tbody.appendChild(row);
+    });
+
+    $('ordersTableWrap').hidden = list.length === 0;
+    $('ordersEmpty').hidden = list.length > 0;
+    $('ordersEmpty').textContent = list.length ? '' : (mode === 'demo'
+      ? 'Заказов в демо-режиме пока нет. Оформите тестовый заказ на сайте в этом же браузере.'
+      : 'Заказов пока нет.');
+    $('ordersCount').textContent = list.length ? 'Всего: ' + list.length : '';
+    $('ordersMode').textContent = mode === 'demo'
+      ? 'Демо-режим: заказы хранятся в этом браузере (localStorage) и видны только на этом устройстве. Чтобы принимать настоящие заказы, подключите приёмник по инструкции из README.'
+      : 'Заказы загружены с приёмника.';
+  }
+
+  function loadOrders() {
+    var endpoint = $('endpointInput').value.trim().replace(/\/+$/, '');
+    var key = $('ordersKeyInput').value.trim();
+    saveOrdersKey();
+
+    if (!endpoint) {
+      renderOrders(readLocalOrders(), 'demo');
+      setStatus($('ordersStatus'), 'Показаны заказы из демо-режима (только этот браузер).', '');
+      return Promise.resolve();
+    }
+    if (!key) {
+      renderOrders([], 'remote');
+      setStatus($('ordersStatus'), 'Введите ключ администратора заказов и нажмите «Загрузить заказы».', 'error');
+      return Promise.resolve();
+    }
+
+    setStatus($('ordersStatus'), 'Загружаем заказы…');
+    return fetch(endpoint + '/orders', { headers: { 'X-Admin-Key': key } })
+      .then(function (response) {
+        return response.text().then(function (text) {
+          var data = null;
+          try { data = text ? JSON.parse(text) : null; } catch (error) { data = null; }
+          if (!response.ok || !data || !data.ok) {
+            throw new Error((data && data.error) || 'Не удалось загрузить заказы. Проверьте адрес, ключ и что Worker развёрнут.');
+          }
+          return data;
+        });
+      })
+      .then(function (data) {
+        var orders = Array.isArray(data.orders) ? data.orders : [];
+        renderOrders(orders, 'remote');
+        setStatus($('ordersStatus'), orders.length ? 'Загружено заказов: ' + orders.length + '.' : 'Заказов пока нет.', 'ok');
+      })
+      .catch(function (error) {
+        setStatus($('ordersStatus'), (error && error.message) || 'Ошибка загрузки заказов.', 'error');
+      });
+  }
+
+  function bindEvents() {
+    $('connectForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      if ($('connectBtn').disabled) return;
+      showConnectError('');
+      var repoRaw = $('repoInput').value.trim()
+        .replace(/^https?:\/\/github\.com\//i, '')
+        .replace(/\/+$/, '');
+      var match = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/.exec(repoRaw);
+      if (!match) {
+        showConnectError('Укажите репозиторий в формате владелец/название, например user/spoons.');
+        return;
+      }
+      var token = $('tokenInput').value.trim();
+      if (!token) {
+        showConnectError('Вставьте токен GitHub.');
+        return;
+      }
+      setConnectBusy(true);
+      doConnect(match[1], match[2], $('branchInput').value.trim(), token, $('rememberInput').checked)
+        .catch(function (error) {
+          resetConnectionState();
+          showConnectError((error && error.message) || 'Не удалось подключиться.');
+        })
+        .finally(function () { setConnectBusy(false); });
+    });
+
+    $('logoutBtn').addEventListener('click', function () {
+      clearSessionStorage();
+      resetConnectionState();
+      $('dashboardView').hidden = true;
+      $('connectView').hidden = false;
+      $('topActions').hidden = true;
+      $('tokenInput').value = '';
+      $('ordersKeyInput').value = '';
+      $('connectError').hidden = true;
+      $('photoPreview').removeAttribute('src');
+    });
+
+    $('tabProductBtn').addEventListener('click', function () { activateTab('product'); });
+    $('tabOrdersBtn').addEventListener('click', function () { activateTab('orders'); });
+
+    $('refreshBtn').addEventListener('click', function () {
+      if (state.busy) return;
+      state.busy = true;
+      var button = $('refreshBtn');
+      button.disabled = true;
+      loadAdminContent().then(function () {
+        if (!$('ordersTab').hidden) loadOrders();
+      }).catch(function (error) {
+        var node = !$('ordersTab').hidden ? $('ordersStatus') : $('productStatus');
+        setStatus(node, (error && error.message) || 'Не удалось обновить данные.', 'error');
+      }).finally(function () {
+        state.busy = false;
+        button.disabled = false;
+      });
+    });
+
+    $('uploadPhotoBtn').addEventListener('click', function () { $('photoInput').click(); });
+    $('photoInput').addEventListener('change', function () {
+      var file = $('photoInput').files && $('photoInput').files[0];
+      $('photoInput').value = '';
+      handlePhotoFile(file);
+    });
+
+    $('restorePhotoBtn').addEventListener('click', function () {
+      runAction($('restorePhotoBtn'), $('photoStatus'), function () {
+        var original = state.tree[ORIGINAL_PHOTO_PATH];
+        if (!original) {
+          throw new Error('Оригинал не найден: data/originals/product.jpg отсутствует в репозитории.');
+        }
+        return gh(repoApi('/git/blobs/' + original.sha)).then(function (blob) {
+          if (!blob || blob.encoding !== 'base64' || !blob.content) {
+            throw new Error('Не удалось прочитать оригинал фото.');
+          }
+          return putFile(PHOTO_PATH, blob.content.replace(/\s+/g, ''), 'Вернуть оригинальное фото товара');
+        }).then(function (result) {
+          renderPhotoPreview();
+          setStatus($('photoStatus'), 'Оригинальное фото возвращено. Через 1–2 минуты обновится на сайте.', 'ok', commitLink(result));
+        });
+      });
+    });
+
+    $('saveProductBtn').addEventListener('click', function () {
+      var name = $('nameInput').value.trim();
+      var priceRaw = $('priceInput').value.trim();
+      var price = Number(priceRaw);
+      var description = $('descInput').value.trim();
+
+      if (!name) { setStatus($('productStatus'), 'Введите название товара.', 'error'); return; }
+      if (name.length > 200) { setStatus($('productStatus'), 'Название слишком длинное (до 200 символов).', 'error'); return; }
+      if (!/^\d+$/.test(priceRaw) || !Number.isInteger(price) || price < 0 || price > 10000000) {
+        setStatus($('productStatus'), 'Цена должна быть целым числом от 0 до 10 000 000 ₽.', 'error');
+        return;
+      }
+      if (!description) { setStatus($('productStatus'), 'Введите описание товара.', 'error'); return; }
+      if (description.length > 4000) { setStatus($('productStatus'), 'Описание слишком длинное (до 4000 символов).', 'error'); return; }
+
+      runAction($('saveProductBtn'), $('productStatus'), function () {
+        return saveContent(function (content) {
+          content.product.name = name;
+          content.product.price = price;
+          content.product.description = description;
+        }, 'Обновить товар: название, цена, описание').then(function (result) {
+          fillProductForm();
+          setStatus($('productStatus'), 'Сохранено. Через 1–2 минуты сайт обновится (Ctrl+F5).', 'ok', commitLink(result));
+        });
+      });
+    });
+
+    $('restoreTextBtn').addEventListener('click', function () {
+      runAction($('restoreTextBtn'), $('productStatus'), function () {
+        return Promise.all([fetchContentJson(CONTENT_PATH), fetchContentJson(DEFAULTS_PATH)]).then(function (results) {
+          var content = results[0].data;
+          var defaults = results[1].data;
+          if (!content || typeof content !== 'object' || Array.isArray(content)) {
+            throw new Error('content.json имеет неверный формат.');
+          }
+          if (!defaults || !defaults.product || typeof defaults.product !== 'object') {
+            throw new Error('Файл data/content.defaults.json повреждён.');
+          }
+          content.product = JSON.parse(JSON.stringify(defaults.product));
+          if (!content.orders || typeof content.orders !== 'object') content.orders = {};
+          return commitContentObject(content, 'Вернуть текст и цену по умолчанию', results[0].sha);
+        }).then(function (result) {
+          fillProductForm();
+          $('endpointInput').value = (state.content && state.content.orders && state.content.orders.endpoint) || '';
+          setStatus($('productStatus'), 'Текст и цена возвращены к значениям по умолчанию.', 'ok', commitLink(result));
+        });
+      });
+    });
+
+    $('saveEndpointBtn').addEventListener('click', function () {
+      var endpoint = $('endpointInput').value.trim().replace(/\/+$/, '');
+      if (endpoint && !/^https:\/\/[^\s]+$/i.test(endpoint)) {
+        setStatus($('ordersStatus'), 'Адрес должен начинаться с https:// (или оставьте поле пустым для демо-режима).', 'error');
+        return;
+      }
+      runAction($('saveEndpointBtn'), $('ordersStatus'), function () {
+        return saveContent(function (content) {
+          content.orders.endpoint = endpoint;
+        }, 'Обновить адрес приёмника заказов').then(function (result) {
+          $('endpointInput').value = endpoint;
+          setStatus($('ordersStatus'), endpoint
+            ? 'Адрес сохранён. Теперь заказы с сайта будут приходить в приёмник.'
+            : 'Адрес очищен. Включён демо-режим (заказы только в этом браузере).', 'ok', commitLink(result));
+        });
+      });
+    });
+
+    $('loadOrdersBtn').addEventListener('click', function () {
+      runAction($('loadOrdersBtn'), $('ordersStatus'), loadOrders);
+    });
+
+    $('ordersKeyInput').addEventListener('change', saveOrdersKey);
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && event.target === $('ordersKeyInput')) {
+        $('loadOrdersBtn').click();
+      }
+    });
+  }
+
+  bindEvents();
+
+  var saved = readSession();
+  if (saved) {
+    $('repoInput').value = saved.owner + '/' + saved.repo;
+    $('branchInput').value = saved.branch || '';
+    $('rememberInput').checked = !!saved.remember;
+    setConnectBusy(true);
+    doConnect(saved.owner, saved.repo, saved.branch || '', saved.token, !!saved.remember)
+      .catch(function (error) {
+        resetConnectionState();
+        showConnectError((error && error.message) || 'Не удалось подключиться.');
+      })
+      .finally(function () { setConnectBusy(false); });
+  }
+})();
+</script>
+</body>
+</html>
